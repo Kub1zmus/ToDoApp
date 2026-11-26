@@ -61,14 +61,14 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.time.Duration.Companion.seconds
 
 
 // Vytvorí data class Task, do ktorej sa budú zapisovať všetky úlohy
 data class Task(
-    var task: String,
-    // TODO -> Pridaj, aby sa na úlohe mohol pridať aj custom deadline
-    var deadline: LocalDateTime = LocalDateTime.now(),
-    var isDone: Boolean = false
+    val name: String,
+    val deadline: LocalDateTime = LocalDateTime.now(),
+    val isDone: Boolean = false
 )
 
 // Vytvorí list úloh, do ktorého sa budú úlohy zapisovať a z ktorého sa budú vyberať dáta úloh pre UI
@@ -144,7 +144,7 @@ fun ToDoScreen()
                                     scope.launch {
 
 
-                                        delay(1000L)
+                                        delay(1.seconds)
                                         if (taskList.contains(taskList.getOrNull(index)) && taskList[index].isDone) {    // POISTKA: Pozrieme sa, či je tá úloha stále v zozname
                                             // a či je STÁLE zaškrtnutá (či si ju medzitým neodškrtol)
                                             taskList.removeAt(index)
@@ -185,7 +185,7 @@ fun TaskRow(
         ) {
             // Text s názvom úlohy
             Text(
-                text = task.task,
+                text = task.name,
                 fontWeight = FontWeight.Bold,
                 fontSize = 25.sp,
                 style =
@@ -195,7 +195,7 @@ fun TaskRow(
                         TextStyle.Default
                     }
             )
-            // Text pre deadline úlohy  TODO -> Pridaj, aby sa na úlohe mohol pridať aj custom deadline
+            // Text pre deadline úlohy
             Text(
                 text = "$date",
                 color = Color.Red
@@ -366,7 +366,7 @@ fun TaskCreate()
                 LocalDateTime.now()
             }
 
-        val date = finalDeadline?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) ?: ""
+        val date = finalDeadline.format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
 
         if (date.isNotEmpty()) {
             Text(
@@ -392,7 +392,7 @@ fun done(
 )
 {
     val trimmedInput = textInput.trim()
-    val isATask = taskList.any { it.task.equals(trimmedInput, ignoreCase = true)}
+    val isATask = taskList.any { it.name.equals(trimmedInput, ignoreCase = true)}
 
     if (textInput.isNotBlank() && !isATask)
     {
@@ -402,7 +402,7 @@ fun done(
             } else {
                 LocalDateTime.now()
             }
-        taskList.add(Task(task = textInput, deadline = finalDeadline))
+        taskList.add(Task(name = textInput, deadline = finalDeadline))
         onSuccess()
         keyboardControl?.hide()
     }
